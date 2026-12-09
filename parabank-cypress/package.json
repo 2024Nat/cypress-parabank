@@ -1,0 +1,14 @@
+{
+  "name": "parabank-cypress",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Casos de teste automatizados CT01 a CT10 do ParaBank (Parasoft) com Cypress",
+  "scripts": {
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+    "cy:run:local": "cypress run --config baseUrl=http://localhost:8080/parabank"
+  },
+  "devDependencies": {
+    "cypress": "^15.0.0"
+  }
+}
