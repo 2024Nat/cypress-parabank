@@ -65,7 +65,12 @@ Cypress.Commands.add('abrirConta', (tipo = 'CHECKING') => {
   cy.get('#fromAccountId option').should('have.length.at.least', 1)
   cy.get('input[type="button"][value="Open New Account"]').click()
   cy.wait('@criarConta').its('response.statusCode').should('eq', 200)
-  return cy.get('#newAccountId').invoke('text').then((t) => t.trim())
+  // O número é escrito na tela por JavaScript logo depois da resposta; espera ele aparecer
+  // (sem isso, às vezes o texto era lido ainda vazio e a conta de destino ficava '')
+  return cy.get('#newAccountId')
+    .should(($el) => expect($el.text().trim()).to.match(/^\d+$/))
+    .invoke('text')
+    .then((t) => t.trim())
 })
 
 // Consulta o saldo de uma conta pelo serviço interno do próprio ParaBank (usa a sessão do navegador)
