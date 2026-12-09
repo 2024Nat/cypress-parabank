@@ -1,6 +1,8 @@
 # Dependências
 node_modules/
 
+# Cypress
+cypress/screenshots/
 
 
 # Relatórios e testes
