@@ -50,6 +50,10 @@ Observação: o campo SSN é o número de seguro social americano, não o CPF. P
 | Conta aberta | *"Account Opened!"*, *"Congratulations, your account is now open."* e o número da conta |
 | Transferência concluída | *"Transfer Complete!"* com o valor e as contas |
 | Transferência sem valor | *"An internal error has occurred and has been logged."* (ver DEF01) |
+| Pagamento concluído | *"Bill Payment Complete"*, com o beneficiário, o valor e a conta de origem |
+| Pagamento com campo obrigatório vazio | Uma mensagem ao lado do campo, como *"Zip Code is required."* |
+| Atualização de dados | *"An internal error has occurred and has been logged."* (ver DEF03) |
+| Logout | Volta para a tela *Customer Login* |
 
 ### 1.4 Restrições e validações
 
@@ -83,11 +87,11 @@ Os casos CT01 a CT10 são automatizados e os casos CT11 a CT15 são manuais.
 | CT08 | Consulta de saldo | Verificar se o saldo aparece corretamente | Logado, com uma conta | Número da primeira conta | Anotar número e saldo, clicar no número da conta | *Account Details* com a mesma conta e o mesmo saldo | Número e saldo iguais aos da visão geral | Aprovado |
 | CT09 | Transferência | Transferir entre duas contas | Logado, com duas contas | Valor 25, conta de origem e de destino | Abrir *Transfer Funds*, informar valor, escolher contas, clicar em *Transfer* | Concluir, mostrar confirmação e atualizar os saldos | Código 200, *"Transfer Complete!"*, *$25.00*; origem −25 e destino +25 | Aprovado |
 | CT10 | Transferência | Verificar a recusa de transferência sem valor | Logado, em *Transfer Funds* | Valor vazio e contas escolhidas | Deixar o valor em branco, escolher contas, clicar em *Transfer* | Recusar a operação, manter o saldo e informar que o valor é obrigatório | Recusada (código ≥ 400) e saldo mantido, mas com mensagem genérica de erro interno (DEF01) | Aprovado, com defeito de usabilidade |
-| CT11 | Pagamento de contas | Realizar um pagamento | Logado, com conta | Dados fictícios do beneficiário, conta e valor | Abrir *Bill Pay*, preencher, escolher a conta, confirmar | Processar o pagamento e mostrar confirmação | A preencher | Não executado |
-| CT12 | Histórico de transações | Ver as movimentações de uma conta | Logado, conta com movimentações | Número de conta válida | Abrir *Accounts Overview*, escolher a conta, ver transações | Mostrar as transações da conta | A preencher | Não executado |
-| CT13 | Atualização de dados | Atualizar os dados cadastrais | Logado | Novo endereço, cidade, estado, CEP e telefone | Abrir *Update Contact Info*, alterar, clicar em *Update Profile* | Salvar e mostrar confirmação | A preencher | Não executado |
-| CT14 | Logout | Encerrar a sessão | Logado | Sessão ativa | Clicar em *Log Out* | Encerrar a sessão e voltar à página de acesso | A preencher | Não executado |
-| CT15 | Pagamento de contas | Verificar o bloqueio de pagamento sem dados | Logado, em *Bill Pay* | Campos obrigatórios vazios | Tentar enviar o formulário vazio | Impedir o pagamento e mostrar as validações | A preencher | Não executado |
+| CT11 | Pagamento de contas | Realizar um pagamento | Logado, com conta | Dados fictícios do beneficiário, conta e valor | Abrir *Bill Pay*, preencher, escolher a conta, confirmar | Processar o pagamento e mostrar confirmação | Confirmação de $100,00 para "Leitena" a partir da conta 61629, mas a conta continuou com $515,50 e sem transação: o pagamento não foi processado (DEF02) | Reprovado |
+| CT12 | Histórico de transações | Ver as movimentações de uma conta | Logado, conta com movimentações | Contas 61629 e 63738 | Abrir *Accounts Overview*, escolher a conta, ver transações | Mostrar as transações da conta | O histórico mostra só as transferências (conta 63738: $90 e $5000); o pagamento de $100 da conta 61629 não aparece ("Nenhuma transação encontrada") (DEF02) | Reprovado |
+| CT13 | Atualização de dados | Atualizar os dados cadastrais | Logado | Bastos, Rua Colombo, Taboão, São Paulo, CEP 44010101, telefone 7599151500 | Abrir *Update Contact Info*, alterar, clicar em *Update Profile* | Salvar e mostrar confirmação | Mensagem de erro interno; os dados não foram salvos (DEF03) | Reprovado |
+| CT14 | Logout | Encerrar a sessão | Logado | Sessão ativa | Clicar em *Log Out* | Encerrar a sessão e voltar à página de acesso | Sessão encerrada e volta para a tela *Customer Login* | Aprovado |
+| CT15 | Pagamento de contas | Verificar o bloqueio de pagamento sem dados | Logado, em *Bill Pay* | Formulário com o CEP vazio | Deixar o CEP vazio e tentar enviar o formulário | Impedir o pagamento e mostrar as validações | Envio bloqueado com a mensagem *"Zip Code is required."* | Aprovado |
 
 A versão detalhada de cada caso, com os passos numerados, está no [README.md](README.md).
 
@@ -134,6 +138,8 @@ Quando um teste falhou, a equipe analisou a causa antes de classificar como defe
 | As listas de contas ainda não estavam carregadas quando o teste tentava escolher uma opção | Listas carregadas por AJAX | O teste espera as listas terem opções antes de continuar |
 | Os campos do cadastro não eram encontrados pelo seletor comum | Os ids têm ponto no nome (`customer.firstName`) | Uso do seletor `[id="..."]` |
 | Não havia especificação formal das mensagens | Falta de documentação | Mensagens conferidas no código-fonte público do ParaBank |
+| As capturas dos testes manuais aparecem em português | Tradutor automático do navegador ligado durante a execução manual (configuração do ambiente) | Registrado como observação; esses textos não são defeitos da aplicação |
+| Os casos CT11, CT12 e CT13 não tiveram o resultado esperado | Análise feita antes de classificar: as contas usadas eram as corretas e os passos seguiram o planejado, então a causa apontada é a aplicação, não a execução do teste | Registrados como defeitos DEF02 e DEF03 |
 
 ---
 
@@ -154,7 +160,43 @@ Quando um teste falhou, a equipe analisou a causa antes de classificar como defe
 | **9. Evidências** | Captura [CT10 transferência sem informar o valor.png](<cypress/screenshots/04_transferencia.cy.js/CT10 transferência sem informar o valor.png>) e vídeo [04_transferencia.cy.js.mp4](cypress/videos/04_transferencia.cy.js.mp4) |
 | **10. Caso de teste relacionado** | CT10 |
 
-Nenhum outro defeito foi encontrado nos casos automatizados. Problemas revelados na execução manual dos casos CT11 a CT15 devem ser registrados neste mesmo formato (DEF02, DEF03 e assim por diante).
+### DEF02: pagamento confirmado, mas sem débito e sem registro no histórico
+
+| Campo | Descrição |
+|---|---|
+| **1. Identificador** | DEF02 |
+| **2. Título** | O pagamento de conta é confirmado, mas não altera o saldo nem aparece no histórico de transações |
+| **3. Funcionalidade afetada** | *Bill Pay* (pagamento de contas) e *Account Activity* (histórico de transações) |
+| **4. Descrição** | Depois de enviar um pagamento, o sistema mostra a confirmação de sucesso, mas o saldo da conta de origem não muda e o pagamento não aparece no histórico. As transferências de fundos aparecem normalmente no histórico. O sistema confirma ao usuário uma operação que não foi efetivada. Gravidade alta: afeta a integridade das informações financeiras. |
+| **5. Pré-condições** | Estar logado e ter uma conta com saldo (conta 61629, com $515,50) |
+| **6. Passos para reprodução** | 1. Abrir *Bill Pay*. 2. Preencher os dados do beneficiário, a conta 61851 e o valor $100. 3. Escolher a conta 61629 como origem. 4. Clicar em *Send Payment*. 5. Abrir *Accounts Overview* e depois a conta 61629. |
+| **7. Resultado esperado** | O saldo da conta 61629 diminui $100 e o pagamento aparece no histórico |
+| **8. Resultado obtido** | O sistema confirma o pagamento, mas a conta 61629 continua com $515,50 e mostra "Nenhuma transação encontrada" |
+| **9. Evidências** | [CT11_confirmacao_pagamento.png](evidencias/manuais/CT11_confirmacao_pagamento.png), [CT12_formulario_pagamento.png](evidencias/manuais/CT12_formulario_pagamento.png), [CT11_CT12_conta_61629_sem_transacao.png](evidencias/manuais/CT11_CT12_conta_61629_sem_transacao.png) e [CT12_historico_conta_63738.png](evidencias/manuais/CT12_historico_conta_63738.png) |
+| **10. Casos de teste relacionados** | CT11 e CT12 |
+
+### DEF03: erro interno ao atualizar os dados do cliente
+
+| Campo | Descrição |
+|---|---|
+| **1. Identificador** | DEF03 |
+| **2. Título** | A atualização dos dados do cliente mostra um erro interno e não salva as alterações |
+| **3. Funcionalidade afetada** | *Update Contact Info* (atualização de informações do cliente) |
+| **4. Descrição** | Ao enviar os dados alterados, o sistema mostra a mensagem genérica *"An internal error has occurred and has been logged."* e não salva nenhuma alteração. O cliente não consegue atualizar o próprio cadastro. Gravidade média: a funcionalidade fica indisponível. |
+| **5. Pré-condições** | Estar logado |
+| **6. Passos para reprodução** | 1. Abrir *Update Contact Info*. 2. Alterar os dados para Bastos, Rua Colombo, Taboão, São Paulo, CEP 44010101, telefone 7599151500. 3. Clicar em *Update Profile*. |
+| **7. Resultado esperado** | Os dados são salvos e aparece a confirmação *Profile Updated* |
+| **8. Resultado obtido** | Aparece *"An internal error has occurred and has been logged."* e os dados não são alterados |
+| **9. Evidências** | [CT13_dados_antes.png](evidencias/manuais/CT13_dados_antes.png), [CT13_dados_novos.png](evidencias/manuais/CT13_dados_novos.png) e [CT13_erro_interno.png](evidencias/manuais/CT13_erro_interno.png) |
+| **10. Caso de teste relacionado** | CT13 |
+
+### Resumo dos defeitos
+
+| ID | Título | Gravidade | Casos |
+|---|---|---|---|
+| DEF01 | Mensagem genérica de erro na transferência sem valor | Baixa | CT10 |
+| DEF02 | Pagamento confirmado, mas sem débito e sem registro no histórico | Alta | CT11, CT12 |
+| DEF03 | Erro interno ao atualizar os dados do cliente | Média | CT13 |
 
 ---
 
@@ -165,12 +207,17 @@ Nenhum outro defeito foi encontrado nos casos automatizados. Problemas revelados
 | Casos de teste planejados | 15 |
 | Casos automatizados (Cypress) | 10 |
 | Casos manuais | 5 |
-| Testes aprovados | 10 (CT01 a CT10) |
-| Testes reprovados | 0 |
-| Testes não executados | 5 (CT11 a CT15, aguardando execução manual) |
-| Defeitos encontrados | 1 (DEF01) |
+| Testes aprovados | 12 (CT01 a CT10, CT14, CT15) |
+| Testes reprovados | 3 (CT11, CT12, CT13) |
+| Defeitos encontrados | 3 (DEF01, DEF02, DEF03) |
 
-### Evidências
+| Execução | Aprovados | Reprovados | Total |
+|---|---|---|---|
+| Automatizada | 10 | 0 | 10 |
+| Manual | 2 | 3 | 5 |
+| **Total** | **12** | **3** | **15** |
+
+### Evidências dos testes automatizados
 
 As capturas de tela são geradas ao final de cada caso aprovado. Casos que falham geram captura automática com o sufixo "(failed)", e nenhuma das capturas tem esse sufixo.
 
@@ -186,6 +233,18 @@ As capturas de tela são geradas ao final de cada caso aprovado. Casos que falha
 | CT08 | [CT08 consulta de saldo bancário.png](<cypress/screenshots/03_contas.cy.js/CT08 consulta de saldo bancário.png>) | [03_contas.cy.js.mp4](cypress/videos/03_contas.cy.js.mp4) |
 | CT09 | [CT09 transferência entre contas.png](<cypress/screenshots/04_transferencia.cy.js/CT09 transferência entre contas.png>) | [04_transferencia.cy.js.mp4](cypress/videos/04_transferencia.cy.js.mp4) |
 | CT10 | [CT10 transferência sem informar o valor.png](<cypress/screenshots/04_transferencia.cy.js/CT10 transferência sem informar o valor.png>) | [04_transferencia.cy.js.mp4](cypress/videos/04_transferencia.cy.js.mp4) |
+
+### Evidências dos testes manuais
+
+As imagens aparecem no arquivo [EVIDENCIAS_MANUAIS.md](EVIDENCIAS_MANUAIS.md), e os arquivos estão em [evidencias/manuais/](evidencias/manuais/).
+
+| Caso | Capturas de tela |
+|---|---|
+| CT11 | [CT11_confirmacao_pagamento.png](evidencias/manuais/CT11_confirmacao_pagamento.png), [CT11_CT12_conta_61629_sem_transacao.png](evidencias/manuais/CT11_CT12_conta_61629_sem_transacao.png) |
+| CT12 | [CT12_formulario_pagamento.png](evidencias/manuais/CT12_formulario_pagamento.png), [CT11_CT12_conta_61629_sem_transacao.png](evidencias/manuais/CT11_CT12_conta_61629_sem_transacao.png), [CT12_historico_conta_63738.png](evidencias/manuais/CT12_historico_conta_63738.png) |
+| CT13 | [CT13_dados_antes.png](evidencias/manuais/CT13_dados_antes.png), [CT13_dados_novos.png](evidencias/manuais/CT13_dados_novos.png), [CT13_erro_interno.png](evidencias/manuais/CT13_erro_interno.png) |
+| CT14 | [CT14_tela_login_apos_logout.png](evidencias/manuais/CT14_tela_login_apos_logout.png), [CT14_tela_login_apos_logout_2.png](evidencias/manuais/CT14_tela_login_apos_logout_2.png) |
+| CT15 | [CT15_cep_vazio.png](evidencias/manuais/CT15_cep_vazio.png) |
 
 ---
 

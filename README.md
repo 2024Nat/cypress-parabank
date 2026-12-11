@@ -1,4 +1,4 @@
-# ParaBank: casos de teste CT01 a CT10 com Cypress
+# ParaBank: casos de teste CT01 a CT15 (Cypress e manuais)
 
 | | |
 |---|---|
@@ -10,7 +10,7 @@
 | **Ferramenta de automação** | Cypress 15 |
 | **Linguagem** | JavaScript |
 
-O relatório completo (exploração da aplicação, cenários, análise de falhas, defeitos e resultados) está em [RELATORIO.md](RELATORIO.md).
+O relatório completo (exploração da aplicação, cenários, análise de falhas, defeitos e resultados) está em [RELATORIO.md](RELATORIO.md). As capturas de tela dos testes manuais estão em [EVIDENCIAS_MANUAIS.md](EVIDENCIAS_MANUAIS.md).
 
 ## Como executar
 
@@ -253,8 +253,8 @@ Foram planejados 15 casos de teste: 10 automatizados com Cypress e 5 para execu�
 - **Resultado esperado:** O sistema deverá processar o pagamento e apresentar uma confirmação.
 - **Tipo:** Positivo.
 - **Execução:** Manual.
-- **Resultado obtido:** A preencher após a execução manual.
-- **Status:** Não executado.
+- **Resultado obtido:** O sistema mostrou a confirmação de um pagamento de $100,00 para o beneficiário "Leitena", saindo da conta 61629. Porém, o pagamento não foi processado: a conta 61629 continuou com $515,50 (o saldo inicial) e sem nenhuma transação registrada. Registrado como defeito DEF02.
+- **Status:** Reprovado.
 
 ### CT12 – Consulta do histórico de transações
 
@@ -270,8 +270,8 @@ Foram planejados 15 casos de teste: 10 automatizados com Cypress e 5 para execu�
 - **Resultado esperado:** O sistema deverá apresentar as transações relacionadas à conta selecionada.
 - **Tipo:** Positivo.
 - **Execução:** Manual.
-- **Resultado obtido:** A preencher após a execução manual.
-- **Status:** Não executado.
+- **Resultado obtido:** O histórico mostra apenas as transferências de fundos e não mostra os pagamentos de contas. Depois de um pagamento de $100 saindo da conta 61629, essa conta continuou mostrando "Nenhuma transação encontrada", enquanto a conta 63738 mostrou normalmente as transferências recebidas ($90,00 e $5000,00). Registrado como defeito DEF02.
+- **Status:** Reprovado.
 
 ### CT13 – Atualização dos dados pessoais
 
@@ -287,8 +287,8 @@ Foram planejados 15 casos de teste: 10 automatizados com Cypress e 5 para execu�
 - **Resultado esperado:** O sistema deverá salvar as alterações e apresentar uma confirmação.
 - **Tipo:** Positivo.
 - **Execução:** Manual.
-- **Resultado obtido:** A preencher após a execução manual.
-- **Status:** Não executado.
+- **Resultado obtido:** Ao clicar em Update Profile, o sistema mostrou a mensagem de erro interno (*"An internal error has occurred and has been logged."*) e não salvou os dados novos. Registrado como defeito DEF03.
+- **Status:** Reprovado.
 
 ### CT14 – Encerramento da sessão
 
@@ -303,8 +303,8 @@ Foram planejados 15 casos de teste: 10 automatizados com Cypress e 5 para execu�
 - **Resultado esperado:** O sistema deverá encerrar a sessão e retornar à página de acesso.
 - **Tipo:** Positivo.
 - **Execução:** Manual.
-- **Resultado obtido:** A preencher após a execução manual.
-- **Status:** Não executado.
+- **Resultado obtido:** Depois de clicar em Log Out, o sistema encerrou a sessão e voltou para a tela *Customer Login*.
+- **Status:** Aprovado.
 
 ### CT15 – Pagamento sem preencher os dados obrigatórios
 
@@ -320,8 +320,8 @@ Foram planejados 15 casos de teste: 10 automatizados com Cypress e 5 para execu�
 - **Resultado esperado:** O sistema deverá impedir o pagamento sem os dados necessários, apresentando as validações correspondentes.
 - **Tipo:** Negativo.
 - **Execução:** Manual.
-- **Resultado obtido:** A preencher após a execução manual.
-- **Status:** Não executado.
+- **Resultado obtido:** Com o campo CEP vazio, o sistema bloqueou o envio e mostrou a mensagem *"Zip Code is required."* ao lado do campo.
+- **Status:** Aprovado.
 
 ## 3. Resumo dos resultados
 
@@ -332,18 +332,22 @@ Foram planejados 15 casos de teste: 10 automatizados com Cypress e 5 para execu�
 | Testes negativos | 5 |
 | Testes automatizados com Cypress | 10 |
 | Testes executados manualmente | 5 |
-| Testes aprovados | 10 (CT01 a CT10) |
-| Testes reprovados | 0 |
-| Testes não executados | 5 (CT11 a CT15) |
-| Defeitos encontrados | 1 (DEF01, no CT10) |
+| Testes aprovados | 12 (CT01 a CT10, CT14, CT15) |
+| Testes reprovados | 3 (CT11, CT12, CT13) |
+| Testes não executados | 0 |
+| Defeitos encontrados | 3 (DEF01 no CT10, DEF02 no CT11 e CT12, DEF03 no CT13) |
+
+Os detalhes de cada defeito estão em [RELATORIO.md](RELATORIO.md), na seção 6.
 
 ## 4. Evidências
 
-- **Capturas de tela:** uma por caso automatizado, em [cypress/screenshots/](cypress/screenshots/). São geradas ao final de cada caso aprovado; casos que falham geram captura automática com o sufixo "(failed)".
-- **Vídeos:** um por arquivo de teste, em [cypress/videos/](cypress/videos/).
+- **Capturas de tela dos testes automatizados:** uma por caso, em [cypress/screenshots/](cypress/screenshots/). São geradas ao final de cada caso aprovado; casos que falham geram captura automática com o sufixo "(failed)".
+- **Vídeos dos testes automatizados:** um por arquivo de teste, em [cypress/videos/](cypress/videos/).
+- **Capturas de tela dos testes manuais:** em [EVIDENCIAS_MANUAIS.md](EVIDENCIAS_MANUAIS.md), com os arquivos na pasta [evidencias/manuais/](evidencias/manuais/).
 
 ## 5. Observações
 
 - Todos os dados usados são fictícios.
 - O site público do ParaBank é compartilhado e às vezes fica instável. Por isso, cada arquivo de teste cria um cliente com nome único, e o Cypress repete até 2 vezes um teste que falha no modo `cypress run`.
+- As capturas dos testes manuais foram feitas com o tradutor automático do navegador ligado, por isso algumas telas aparecem em português.
 - As mensagens e os seletores foram conferidos no código-fonte público do ParaBank (github.com/parasoft/parabank).
