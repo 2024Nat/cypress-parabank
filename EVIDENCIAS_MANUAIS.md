@@ -2,7 +2,7 @@
 
 Capturas de tela da execução manual dos casos CT11 a CT15 no ParaBank (https://parabank.parasoft.com/parabank/). Os arquivos estão na pasta [evidencias/manuais/](evidencias/manuais/).
 
-**Observação:** as telas foram capturadas com o tradutor automático do navegador ligado. Por isso aparecem textos em português que não são do ParaBank, como "Equilíbrio" no lugar de *Balance*, "VERIFICANDO" no lugar de *CHECKING* e itens do menu sobrepostos. Esses detalhes vêm da tradução e não são defeitos da aplicação.
+**Observação:** as telas foram capturadas com o tradutor automático do navegador ligado.
 
 | Caso | Status | Defeito |
 |---|---|---|
