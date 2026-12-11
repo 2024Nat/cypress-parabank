@@ -25,39 +25,45 @@ Requisito: Node.js 22 ou 24 (LTS) instalado.
 
     npm install
 
-### 3. Abrir o Cypress (interface gráfica)
+### 3. Ligar a cópia local do ParaBank (necessário)
 
-    npx cypress open
+O site público do ParaBank (parabank.parasoft.com) passou a usar uma verificação de segurança do Cloudflare ("Confirme que é humano"), que bloqueia navegadores automatizados como o Cypress. Por isso, **os testes automatizados precisam ser executados na cópia local oficial do ParaBank**,[evidencias/ambiente/cloudflare_bloqueio_cypress.png](evidencias/ambiente/cloudflare_bloqueio_cypress.png).
 
-Na janela do Cypress, escolha **E2E Testing**, depois o navegador e, por fim, o arquivo de teste que quer executar.
+Requisito: [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalado e aberto.
 
-### 4. Executar todos os testes automatizados (linha de comando)
+    docker run -d -p 8080:8080 -p 61616:61616 -p 9001:9001 parasoft/parabank
 
-    npm run cy:run
+Na primeira vez, o Docker baixa a imagem oficial da Parasoft. Depois de alguns segundos, confira se o ParaBank abriu no navegador: http://localhost:8080/parabank
+
+### 4. Abrir o Cypress (interface gráfica)
+
+    npm run cy:open:local
+
+Na janela do Cypress, escolha **E2E Testing**, depois o navegador e, por fim, o arquivo de teste que quer executar. Clicar em um arquivo executa só ele.
+
+### 5. Executar todos os testes automatizados (linha de comando)
+
+    npm run cy:run:local
 
 Os vídeos ficam em `cypress/videos` e as capturas de tela em `cypress/screenshots`.
 
-### Executar contra uma cópia local (recomendado para a apresentação)
+### 6. Executar um arquivo de teste por vez (linha de comando)
 
-Rode o ParaBank localmente com Docker:
-
-    docker run -d -p 8080:8080 -p 61616:61616 -p 9001:9001 parasoft/parabank
-    npm run cy:run:local
-
-### Executar um arquivo de teste por vez
-
-Para executar os arquivos separadamente, em vez de todos de uma vez, use a opção `--spec` com o caminho do arquivo:
-
-    npx cypress run --spec cypress/e2e/01_autenticacao.cy.js
-    npx cypress run --spec cypress/e2e/02_cadastro.cy.js
-    npx cypress run --spec cypress/e2e/03_contas.cy.js
-    npx cypress run --spec cypress/e2e/04_transferencia.cy.js
-
-Para executar um arquivo por vez na cópia local do ParaBank (Docker), acrescente o endereço local:
+Use a opção `--spec` com o caminho do arquivo:
 
     npx cypress run --spec cypress/e2e/01_autenticacao.cy.js --config baseUrl=http://localhost:8080/parabank
+    npx cypress run --spec cypress/e2e/02_cadastro.cy.js --config baseUrl=http://localhost:8080/parabank
+    npx cypress run --spec cypress/e2e/03_contas.cy.js --config baseUrl=http://localhost:8080/parabank
+    npx cypress run --spec cypress/e2e/04_transferencia.cy.js --config baseUrl=http://localhost:8080/parabank
 
-Na interface gráfica (`npx cypress open`), basta clicar no arquivo desejado na lista para executar só ele.
+### 7. Desligar a cópia local (opcional)
+
+    docker ps
+    docker stop <CONTAINER ID mostrado pelo comando anterior>
+
+### Executar no site público
+
+Os comandos sem o endereço local (`npx cypress open`, `npm run cy:run` e `npx cypress run --spec <arquivo>`) usam o site público. Eles só funcionam se o site não estiver exibindo a verificação do Cloudflare.
 
 ## Mapa dos arquivos
 
@@ -362,5 +368,6 @@ Os detalhes de cada defeito estão em [RELATORIO.md](RELATORIO.md), na seção 6
 ## 5. Observações
 
 - Todos os dados usados são fictícios.
+- Os testes automatizados (CT01 a CT10) foram executados na cópia local oficial do ParaBank (Docker, `localhost:8080`), porque o site público bloqueia o Cypress com a verificação de segurança do Cloudflare. Os testes manuais (CT11 a CT15) foram executados no site público, onde uma pessoa consegue passar pela verificação.
 - O site público do ParaBank é compartilhado e às vezes fica instável. Por isso, cada arquivo de teste cria um cliente com nome único, e o Cypress repete até 2 vezes um teste que falha no modo `cypress run`.
 - Usado o código-fonte público do ParaBank (github.com/parasoft/parabank).

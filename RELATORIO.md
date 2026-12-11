@@ -133,6 +133,7 @@ Quando um teste falhou, a equipe analisou a causa antes de classificar como defe
 
 | Dificuldade | Causa | Como foi tratada |
 |---|---|---|
+| Os testes automatizados não conseguiam abrir o site público: no lugar do ParaBank aparecia a tela "Executando verificação de segurança — Confirme que é humano" ([captura](evidencias/ambiente/cloudflare_bloqueio_cypress.png)) | O site público passou a usar o Cloudflare, um serviço que bloqueia navegadores automatizados como o Cypress. É uma condição do ambiente, não um defeito do ParaBank | Os testes automatizados passaram a ser executados na cópia local oficial do ParaBank (Docker, `localhost:8080`). Os testes manuais continuaram no site público, porque uma pessoa consegue passar pela verificação |
 | O site público fica instável ou lento às vezes | Indisponibilidade temporária da aplicação | Tempos de espera aumentados (15 s para comandos e 60 s para carregar página) e opção de rodar uma cópia local com Docker |
 | Usuários fixos podem ser apagados ou alterados por outras pessoas | Base de dados compartilhada | Cada arquivo de teste cria o próprio cliente, com nome único |
 | O teste às vezes lia o número da nova conta ainda vazio, e a conta de destino ficava em branco | Erro no teste (sincronização), não na aplicação | O teste passou a esperar o número aparecer na tela antes de ler |
@@ -260,37 +261,34 @@ As imagens aparecem no arquivo [EVIDENCIAS_MANUAIS.md](EVIDENCIAS_MANUAIS.md), e
 
        npm install
 
-3. **Abrir o Cypress** (interface gráfica):
+3. **Ligar a cópia local do ParaBank** (necessário, porque o site público bloqueia o Cypress com a verificação do Cloudflare; ver seção 5). Requisito: Docker Desktop instalado e aberto.
 
-       npx cypress open
+       docker run -d -p 8080:8080 -p 61616:61616 -p 9001:9001 parasoft/parabank
 
-   Escolha **E2E Testing**, depois o navegador e, por fim, o arquivo de teste.
+   Depois de alguns segundos, confira se o ParaBank abriu em http://localhost:8080/parabank
 
-4. **Executar todos os testes automatizados** (linha de comando):
+4. **Abrir o Cypress** (interface gráfica):
 
-       npm run cy:run
+       npm run cy:open:local
+
+   Escolha **E2E Testing**, depois o navegador e, por fim, o arquivo de teste. Clicar em um arquivo executa só ele.
+
+5. **Executar todos os testes automatizados** (linha de comando):
+
+       npm run cy:run:local
 
    Os vídeos são gravados em `cypress/videos` e as capturas de tela em `cypress/screenshots`.
 
-   Para rodar com uma cópia local do ParaBank:
-
-       docker run -d -p 8080:8080 -p 61616:61616 -p 9001:9001 parasoft/parabank
-       npm run cy:run:local
-
-5. **Executar um arquivo de teste por vez** (em vez de todos de uma vez):
-
-   Use a opção `--spec` com o caminho do arquivo:
-
-       npx cypress run --spec cypress/e2e/01_autenticacao.cy.js
-       npx cypress run --spec cypress/e2e/02_cadastro.cy.js
-       npx cypress run --spec cypress/e2e/03_contas.cy.js
-       npx cypress run --spec cypress/e2e/04_transferencia.cy.js
-
-   Para executar um arquivo por vez na cópia local do ParaBank (Docker), acrescente o endereço local:
+6. **Executar um arquivo de teste por vez** (linha de comando), com a opção `--spec`:
 
        npx cypress run --spec cypress/e2e/01_autenticacao.cy.js --config baseUrl=http://localhost:8080/parabank
+       npx cypress run --spec cypress/e2e/02_cadastro.cy.js --config baseUrl=http://localhost:8080/parabank
+       npx cypress run --spec cypress/e2e/03_contas.cy.js --config baseUrl=http://localhost:8080/parabank
+       npx cypress run --spec cypress/e2e/04_transferencia.cy.js --config baseUrl=http://localhost:8080/parabank
 
-   Na interface gráfica (`npx cypress open`), basta clicar no arquivo desejado na lista para executar só ele.
+7. **Desligar a cópia local** (opcional): `docker ps` para ver o código do container e `docker stop <código>`.
+
+Os comandos sem o endereço local (`npx cypress open`, `npm run cy:run`) usam o site público e só funcionam se ele não estiver exibindo a verificação do Cloudflare.
 
 | Arquivo | Casos de teste |
 |---|---|

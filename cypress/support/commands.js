@@ -4,7 +4,7 @@
 // Gera um nome de usuário único, porque a base do site público é compartilhada
 const gerarUsuario = () => `ct${Date.now()}${Cypress._.random(100, 999)}`
 
-// Dados fictícios de cadastro. O campo SSN é o número de seguro social americano (não é CPF)
+// Dados fictícios de cadastro
 const dadosCadastro = (usuario, senha) => ({
   'customer.firstName': 'Maria',
   'customer.lastName': 'Teste',

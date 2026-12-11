@@ -13,7 +13,7 @@ describe('Cadastro de usuários', () => {
     cy.visit('/register.htm')
     cy.get('input[type="submit"][value="Register"]').click()
 
-    // Mensagens que o validador do ParaBank exibe ao lado de cada campo
+   
     const esperado = {
       'customer.firstName.errors': 'First name is required.',
       'customer.lastName.errors': 'Last name is required.',
@@ -30,7 +30,6 @@ describe('Cadastro de usuários', () => {
       cy.get(`[id="${id}"]`).should('have.text', mensagem)
     })
 
-    // O cadastro não pode ter sido concluído
     cy.contains('Your account was created successfully').should('not.exist')
     cy.contains('a', 'Log Out').should('not.exist')
   })

@@ -44,7 +44,7 @@ describe('Contas', () => {
   it('CT08: consulta de saldo bancário', () => {
     cy.visit('/overview.htm')
 
-    // Guarda número e saldo da primeira conta mostrados na visão geral
+    
     cy.get('#accountTable tbody tr').first().within(() => {
       cy.get('td').eq(0).invoke('text').then((t) => cy.wrap(t.trim()).as('numero'))
       cy.get('td').eq(1).invoke('text').then((t) => cy.wrap(t.trim()).as('saldo'))
@@ -55,7 +55,7 @@ describe('Contas', () => {
       cy.location('search').should('include', `id=${numero}`)
       cy.contains('h1.title', 'Account Details').should('be.visible')
 
-      // Oráculo: detalhe da conta coerente com a visão geral
+     
       cy.get('#accountId').should('have.text', numero)
       cy.get('@saldo').then((saldo) => {
         cy.get('#balance').should('have.text', saldo)

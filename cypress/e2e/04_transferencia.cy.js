@@ -40,7 +40,7 @@ describe('Transferência de valores', () => {
     cy.get('#fromAccountIdResult').should('have.text', contaOrigem)
     cy.get('#toAccountIdResult').should('have.text', contaDestino)
 
-    // Oráculo forte: os saldos precisam ter mudado exatamente no valor transferido
+    
     cy.get('@saldoOrigemAntes').then((antes) => {
       cy.saldoConta(contaOrigem).should((depois) => {
         expect(depois).to.be.closeTo(antes - valor, 0.001)
@@ -66,8 +66,7 @@ describe('Transferência de valores', () => {
     cy.get('#showResult').should('not.be.visible')
     cy.contains('Transfer Complete!').should('not.be.visible')
 
-    // Comportamento observado no código-fonte: em vez de "The amount cannot be empty.",
-    // a tela mostra o erro genérico abaixo. Registrar como defeito de usabilidade no relatório
+  
     cy.get('#showError').should('be.visible')
     cy.get('#showError p.error').should('contain.text', 'An internal error has occurred and has been logged.')
 
