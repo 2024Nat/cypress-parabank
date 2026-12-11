@@ -36,7 +36,7 @@ O ParaBank é um banco on-line de demonstração.
 | Transfer Funds | Campo *Amount*, listas *From account* e *To account*, botão *Transfer* | Valor positivo, valor vazio, contas de origem e destino |
 | Bill Pay | Dados do beneficiário (nome, endereço, cidade, estado, CEP, telefone), número da conta e confirmação, valor, conta de origem, botão *Send Payment* | Dados completos ou campos vazios |
 
-Observação: o campo SSN é o número de seguro social americano, não o CPF. Por isso os testes usam um número fictício de 9 dígitos.
+Observação: o campo SSN é o número de seguro social americano.
 
 ### 1.3 Mensagens apresentadas pelo sistema
 
@@ -50,15 +50,16 @@ Observação: o campo SSN é o número de seguro social americano, não o CPF. P
 | Conta aberta | *"Account Opened!"*, *"Congratulations, your account is now open."* e o número da conta |
 | Transferência concluída | *"Transfer Complete!"* com o valor e as contas |
 | Transferência sem valor | *"An internal error has occurred and has been logged."* (ver DEF01) |
-| Pagamento concluído | *"Bill Payment Complete"*, com o beneficiário, o valor e a conta de origem |
-| Pagamento com campo obrigatório vazio | Uma mensagem ao lado do campo, como *"Zip Code is required."* |
-| Atualização de dados | *"An internal error has occurred and has been logged."* (ver DEF03) |
+| Pagamento concluído | *"Pagamento da conta concluído"*, com o beneficiário, o valor e a conta de origem |
+| Pagamento com campo obrigatório vazio | Uma mensagem em vermelho ao lado do campo vazio, como *"É necessário o código postal."* (original em inglês: *"Zip Code is required."*) |
+| Atualização de dados | *"Ocorreu um erro interno, que foi registrado."* (original em inglês: *"An internal error has occurred and has been logged."*) (ver DEF03) |
+| Conta sem movimentações no período | *"Nenhuma transação encontrada."* |
 | Logout | Volta para a tela *Customer Login* |
 
 ### 1.4 Restrições e validações
 
 - No cadastro, todos os campos são obrigatórios, exceto o telefone.
-- O nome de usuário precisa ser único. Como a base do site público é compartilhada, os testes geram nomes como `ct<timestamp>`.
+- O nome de usuário precisa ser único, dessa forma , os testes geram nomes como `ct<timestamp>`.
 - O cadastro já cria uma conta corrente inicial para o cliente.
 - Abrir conta, consultar contas e transferir exigem estar logado.
 - As listas de contas de *Open New Account* e *Transfer Funds* são carregadas depois que a página abre (por AJAX).
@@ -87,11 +88,11 @@ Os casos CT01 a CT10 são automatizados e os casos CT11 a CT15 são manuais.
 | CT08 | Consulta de saldo | Verificar se o saldo aparece corretamente | Logado, com uma conta | Número da primeira conta | Anotar número e saldo, clicar no número da conta | *Account Details* com a mesma conta e o mesmo saldo | Número e saldo iguais aos da visão geral | Aprovado |
 | CT09 | Transferência | Transferir entre duas contas | Logado, com duas contas | Valor 25, conta de origem e de destino | Abrir *Transfer Funds*, informar valor, escolher contas, clicar em *Transfer* | Concluir, mostrar confirmação e atualizar os saldos | Código 200, *"Transfer Complete!"*, *$25.00*; origem −25 e destino +25 | Aprovado |
 | CT10 | Transferência | Verificar a recusa de transferência sem valor | Logado, em *Transfer Funds* | Valor vazio e contas escolhidas | Deixar o valor em branco, escolher contas, clicar em *Transfer* | Recusar a operação, manter o saldo e informar que o valor é obrigatório | Recusada (código ≥ 400) e saldo mantido, mas com mensagem genérica de erro interno (DEF01) | Aprovado, com defeito de usabilidade |
-| CT11 | Pagamento de contas | Realizar um pagamento | Logado, com conta | Dados fictícios do beneficiário, conta e valor | Abrir *Bill Pay*, preencher, escolher a conta, confirmar | Processar o pagamento e mostrar confirmação | Confirmação de $100,00 para "Leitena" a partir da conta 61629, mas a conta continuou com $515,50 e sem transação: o pagamento não foi processado (DEF02) | Reprovado |
-| CT12 | Histórico de transações | Ver as movimentações de uma conta | Logado, conta com movimentações | Contas 61629 e 63738 | Abrir *Accounts Overview*, escolher a conta, ver transações | Mostrar as transações da conta | O histórico mostra só as transferências (conta 63738: $90 e $5000); o pagamento de $100 da conta 61629 não aparece ("Nenhuma transação encontrada") (DEF02) | Reprovado |
-| CT13 | Atualização de dados | Atualizar os dados cadastrais | Logado | Bastos, Rua Colombo, Taboão, São Paulo, CEP 44010101, telefone 7599151500 | Abrir *Update Contact Info*, alterar, clicar em *Update Profile* | Salvar e mostrar confirmação | Mensagem de erro interno; os dados não foram salvos (DEF03) | Reprovado |
+| CT11 | Pagamento de contas | Realizar um pagamento | Logado, com conta | Dados fictícios do beneficiário, conta e valor | Abrir *Bill Pay*, preencher, escolher a conta, confirmar | Processar o pagamento e mostrar confirmação | Confirmação *"Pagamento da conta concluído"* de $100,00 para "Leitena" a partir da conta 61629, mas a conta continuou com $515,50 e sem transação: o pagamento não foi processado (DEF02) | Reprovado |
+| CT12 | Histórico de transações | Ver as movimentações de uma conta | Logado, conta com movimentações | Contas 61629 e 63738 | Abrir *Accounts Overview*, escolher a conta, ver transações | Mostrar as transações da conta | O histórico mostra só as transferências (conta 63738: $90 e $5000); o pagamento de $100 da conta 61629 não aparece (*"Nenhuma transação encontrada."*) (DEF02) | Reprovado |
+| CT13 | Atualização de dados | Atualizar os dados cadastrais | Logado | Bastos, Rua Colombo, Taboão, São Paulo, CEP 44010101, telefone 7599151500 | Abrir *Update Contact Info*, alterar, clicar em *Update Profile* | Salvar e mostrar confirmação | Mensagem *"Ocorreu um erro interno, que foi registrado."* (original: *"An internal error has occurred and has been logged."*); os dados não foram salvos (DEF03) | Reprovado |
 | CT14 | Logout | Encerrar a sessão | Logado | Sessão ativa | Clicar em *Log Out* | Encerrar a sessão e voltar à página de acesso | Sessão encerrada e volta para a tela *Customer Login* | Aprovado |
-| CT15 | Pagamento de contas | Verificar o bloqueio de pagamento sem dados | Logado, em *Bill Pay* | Formulário com o CEP vazio | Deixar o CEP vazio e tentar enviar o formulário | Impedir o pagamento e mostrar as validações | Envio bloqueado com a mensagem *"Zip Code is required."* | Aprovado |
+| CT15 | Pagamento de contas | Verificar o bloqueio de pagamento sem dados | Logado, em *Bill Pay* | Formulário com o CEP vazio | Deixar o CEP vazio e tentar enviar o formulário | Impedir o pagamento e mostrar as validações | Envio bloqueado com a mensagem *"É necessário o código postal."* (original: *"Zip Code is required."*) ao lado do campo | Aprovado |
 
 A versão detalhada de cada caso, com os passos numerados, está no [README.md](README.md).
 
@@ -132,13 +133,13 @@ Quando um teste falhou, a equipe analisou a causa antes de classificar como defe
 
 | Dificuldade | Causa | Como foi tratada |
 |---|---|---|
-| O site público fica instável ou lento às vezes | Indisponibilidade temporária da aplicação | Tempos de espera aumentados (15 s para comandos e 60 s para carregar página), até 2 novas tentativas automáticas no modo `cypress run` e opção de rodar uma cópia local com Docker |
+| O site público fica instável ou lento às vezes | Indisponibilidade temporária da aplicação | Tempos de espera aumentados (15 s para comandos e 60 s para carregar página) e opção de rodar uma cópia local com Docker |
 | Usuários fixos podem ser apagados ou alterados por outras pessoas | Base de dados compartilhada | Cada arquivo de teste cria o próprio cliente, com nome único |
 | O teste às vezes lia o número da nova conta ainda vazio, e a conta de destino ficava em branco | Erro no teste (sincronização), não na aplicação | O teste passou a esperar o número aparecer na tela antes de ler |
 | As listas de contas ainda não estavam carregadas quando o teste tentava escolher uma opção | Listas carregadas por AJAX | O teste espera as listas terem opções antes de continuar |
 | Os campos do cadastro não eram encontrados pelo seletor comum | Os ids têm ponto no nome (`customer.firstName`) | Uso do seletor `[id="..."]` |
 | Não havia especificação formal das mensagens | Falta de documentação | Mensagens conferidas no código-fonte público do ParaBank |
-| As capturas dos testes manuais aparecem em português | Tradutor automático do navegador ligado durante a execução manual (configuração do ambiente) | Registrado como observação; esses textos não são defeitos da aplicação |
+| As capturas dos testes manuais aparecem em português | Tradutor automático do navegador ligado durante a execução manual (configuração do ambiente) | Registrado como observação |
 | Os casos CT11, CT12 e CT13 não tiveram o resultado esperado | Análise feita antes de classificar: as contas usadas eram as corretas e os passos seguiram o planejado, então a causa apontada é a aplicação, não a execução do teste | Registrados como defeitos DEF02 e DEF03 |
 
 ---
@@ -152,7 +153,7 @@ Quando um teste falhou, a equipe analisou a causa antes de classificar como defe
 | **1. Identificador** | DEF01 |
 | **2. Título** | A transferência sem valor mostra uma mensagem genérica de erro interno, em vez de explicar o problema |
 | **3. Funcionalidade afetada** | *Transfer Funds* (transferência de valores) |
-| **4. Descrição** | Com o campo *Amount* vazio, o sistema recusa corretamente a operação e não altera o saldo. Porém, mostra *"An internal error has occurred and has been logged."*, que não diz ao usuário o que fazer. O próprio ParaBank tem a mensagem *"The amount cannot be empty."*, mas ela não aparece. Gravidade baixa: é um problema de usabilidade, não de integridade dos dados. |
+| **4. Descrição** | Com o campo *Amount* vazio, o sistema recusa corretamente a operação e não altera o saldo. Porém, mostra *"An internal error has occurred and has been logged."*, que não diz ao usuário o que fazer. |
 | **5. Pré-condições** | Estar logado e ter pelo menos duas contas |
 | **6. Passos para reprodução** | 1. Abrir *Transfer Funds*. 2. Deixar *Amount* vazio. 3. Escolher a conta de origem e a de destino. 4. Clicar em *Transfer*. |
 | **7. Resultado esperado** | A operação é recusada e aparece uma mensagem dizendo que o valor é obrigatório |
@@ -171,7 +172,7 @@ Quando um teste falhou, a equipe analisou a causa antes de classificar como defe
 | **5. Pré-condições** | Estar logado e ter uma conta com saldo (conta 61629, com $515,50) |
 | **6. Passos para reprodução** | 1. Abrir *Bill Pay*. 2. Preencher os dados do beneficiário, a conta 61851 e o valor $100. 3. Escolher a conta 61629 como origem. 4. Clicar em *Send Payment*. 5. Abrir *Accounts Overview* e depois a conta 61629. |
 | **7. Resultado esperado** | O saldo da conta 61629 diminui $100 e o pagamento aparece no histórico |
-| **8. Resultado obtido** | O sistema confirma o pagamento, mas a conta 61629 continua com $515,50 e mostra "Nenhuma transação encontrada" |
+| **8. Resultado obtido** | O sistema mostra *"Pagamento da conta concluído"*, mas a conta 61629 continua com $515,50 e mostra *"Nenhuma transação encontrada."* |
 | **9. Evidências** | [CT11_confirmacao_pagamento.png](evidencias/manuais/CT11_confirmacao_pagamento.png), [CT12_formulario_pagamento.png](evidencias/manuais/CT12_formulario_pagamento.png), [CT11_CT12_conta_61629_sem_transacao.png](evidencias/manuais/CT11_CT12_conta_61629_sem_transacao.png) e [CT12_historico_conta_63738.png](evidencias/manuais/CT12_historico_conta_63738.png) |
 | **10. Casos de teste relacionados** | CT11 e CT12 |
 
@@ -182,11 +183,11 @@ Quando um teste falhou, a equipe analisou a causa antes de classificar como defe
 | **1. Identificador** | DEF03 |
 | **2. Título** | A atualização dos dados do cliente mostra um erro interno e não salva as alterações |
 | **3. Funcionalidade afetada** | *Update Contact Info* (atualização de informações do cliente) |
-| **4. Descrição** | Ao enviar os dados alterados, o sistema mostra a mensagem genérica *"An internal error has occurred and has been logged."* e não salva nenhuma alteração. O cliente não consegue atualizar o próprio cadastro. Gravidade média: a funcionalidade fica indisponível. |
+| **4. Descrição** | Ao enviar os dados alterados, o sistema mostra a mensagem genérica *"Ocorreu um erro interno, que foi registrado."* (original: *"An internal error has occurred and has been logged."*) e não salva nenhuma alteração. O cliente não consegue atualizar o próprio cadastro. Gravidade média: a funcionalidade fica indisponível. |
 | **5. Pré-condições** | Estar logado |
 | **6. Passos para reprodução** | 1. Abrir *Update Contact Info*. 2. Alterar os dados para Bastos, Rua Colombo, Taboão, São Paulo, CEP 44010101, telefone 7599151500. 3. Clicar em *Update Profile*. |
-| **7. Resultado esperado** | Os dados são salvos e aparece a confirmação *Profile Updated* |
-| **8. Resultado obtido** | Aparece *"An internal error has occurred and has been logged."* e os dados não são alterados |
+| **7. Resultado esperado** |Os dados são salvos e aparece uma mensagem de confirmação |
+| **8. Resultado obtido** | Aparece *"Ocorreu um erro interno, que foi registrado."* (original: *"An internal error has occurred and has been logged."*) e os dados não são alterados |
 | **9. Evidências** | [CT13_dados_antes.png](evidencias/manuais/CT13_dados_antes.png), [CT13_dados_novos.png](evidencias/manuais/CT13_dados_novos.png) e [CT13_erro_interno.png](evidencias/manuais/CT13_erro_interno.png) |
 | **10. Caso de teste relacionado** | CT13 |
 
@@ -271,10 +272,25 @@ As imagens aparecem no arquivo [EVIDENCIAS_MANUAIS.md](EVIDENCIAS_MANUAIS.md), e
 
    Os vídeos são gravados em `cypress/videos` e as capturas de tela em `cypress/screenshots`.
 
-   Para rodar com uma cópia local do ParaBank, sem depender do site público:
+   Para rodar com uma cópia local do ParaBank:
 
        docker run -d -p 8080:8080 -p 61616:61616 -p 9001:9001 parasoft/parabank
        npm run cy:run:local
+
+5. **Executar um arquivo de teste por vez** (em vez de todos de uma vez):
+
+   Use a opção `--spec` com o caminho do arquivo:
+
+       npx cypress run --spec cypress/e2e/01_autenticacao.cy.js
+       npx cypress run --spec cypress/e2e/02_cadastro.cy.js
+       npx cypress run --spec cypress/e2e/03_contas.cy.js
+       npx cypress run --spec cypress/e2e/04_transferencia.cy.js
+
+   Para executar um arquivo por vez na cópia local do ParaBank (Docker), acrescente o endereço local:
+
+       npx cypress run --spec cypress/e2e/01_autenticacao.cy.js --config baseUrl=http://localhost:8080/parabank
+
+   Na interface gráfica (`npx cypress open`), basta clicar no arquivo desejado na lista para executar só ele.
 
 | Arquivo | Casos de teste |
 |---|---|

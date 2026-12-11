@@ -44,6 +44,21 @@ Rode o ParaBank localmente com Docker:
     docker run -d -p 8080:8080 -p 61616:61616 -p 9001:9001 parasoft/parabank
     npm run cy:run:local
 
+### Executar um arquivo de teste por vez
+
+Para executar os arquivos separadamente, em vez de todos de uma vez, use a opção `--spec` com o caminho do arquivo:
+
+    npx cypress run --spec cypress/e2e/01_autenticacao.cy.js
+    npx cypress run --spec cypress/e2e/02_cadastro.cy.js
+    npx cypress run --spec cypress/e2e/03_contas.cy.js
+    npx cypress run --spec cypress/e2e/04_transferencia.cy.js
+
+Para executar um arquivo por vez na cópia local do ParaBank (Docker), acrescente o endereço local:
+
+    npx cypress run --spec cypress/e2e/01_autenticacao.cy.js --config baseUrl=http://localhost:8080/parabank
+
+Na interface gráfica (`npx cypress open`), basta clicar no arquivo desejado na lista para executar só ele.
+
 ## Mapa dos arquivos
 
 | Arquivo | Casos de teste |
@@ -253,7 +268,7 @@ Foram planejados 15 casos de teste: 10 automatizados com Cypress e 5 para execu�
 - **Resultado esperado:** O sistema deverá processar o pagamento e apresentar uma confirmação.
 - **Tipo:** Positivo.
 - **Execução:** Manual.
-- **Resultado obtido:** O sistema mostrou a confirmação de um pagamento de $100,00 para o beneficiário "Leitena", saindo da conta 61629. Porém, o pagamento não foi processado: a conta 61629 continuou com $515,50 (o saldo inicial) e sem nenhuma transação registrada. Registrado como defeito DEF02.
+- **Resultado obtido:** O sistema mostrou a confirmação *"Pagamento da conta concluído"* de um pagamento de $100,00 para o beneficiário "Leitena", saindo da conta 61629. Porém, o pagamento não foi processado: a conta 61629 continuou com $515,50 (o saldo inicial) e sem nenhuma transação registrada. Registrado como defeito DEF02.
 - **Status:** Reprovado.
 
 ### CT12 – Consulta do histórico de transações
@@ -270,7 +285,7 @@ Foram planejados 15 casos de teste: 10 automatizados com Cypress e 5 para execu�
 - **Resultado esperado:** O sistema deverá apresentar as transações relacionadas à conta selecionada.
 - **Tipo:** Positivo.
 - **Execução:** Manual.
-- **Resultado obtido:** O histórico mostra apenas as transferências de fundos e não mostra os pagamentos de contas. Depois de um pagamento de $100 saindo da conta 61629, essa conta continuou mostrando "Nenhuma transação encontrada", enquanto a conta 63738 mostrou normalmente as transferências recebidas ($90,00 e $5000,00). Registrado como defeito DEF02.
+- **Resultado obtido:** O histórico mostra apenas as transferências de fundos e não mostra os pagamentos de contas. Depois de um pagamento de $100 saindo da conta 61629, essa conta continuou mostrando *"Nenhuma transação encontrada."*, enquanto a conta 63738 mostrou normalmente as transferências recebidas ($90,00 e $5000,00). Registrado como defeito DEF02.
 - **Status:** Reprovado.
 
 ### CT13 – Atualização dos dados pessoais
@@ -287,7 +302,7 @@ Foram planejados 15 casos de teste: 10 automatizados com Cypress e 5 para execu�
 - **Resultado esperado:** O sistema deverá salvar as alterações e apresentar uma confirmação.
 - **Tipo:** Positivo.
 - **Execução:** Manual.
-- **Resultado obtido:** Ao clicar em Update Profile, o sistema mostrou a mensagem de erro interno (*"An internal error has occurred and has been logged."*) e não salvou os dados novos. Registrado como defeito DEF03.
+- **Resultado obtido:** Ao clicar em Update Profile, o sistema mostrou a mensagem *"Ocorreu um erro interno, que foi registrado."* (original em inglês: *"An internal error has occurred and has been logged."*) e não salvou os dados novos. Registrado como defeito DEF03.
 - **Status:** Reprovado.
 
 ### CT14 – Encerramento da sessão
@@ -320,7 +335,7 @@ Foram planejados 15 casos de teste: 10 automatizados com Cypress e 5 para execu�
 - **Resultado esperado:** O sistema deverá impedir o pagamento sem os dados necessários, apresentando as validações correspondentes.
 - **Tipo:** Negativo.
 - **Execução:** Manual.
-- **Resultado obtido:** Com o campo CEP vazio, o sistema bloqueou o envio e mostrou a mensagem *"Zip Code is required."* ao lado do campo.
+- **Resultado obtido:** Com o campo CEP vazio, o sistema bloqueou o envio e mostrou a mensagem *"É necessário o código postal."* (original em inglês: *"Zip Code is required."*) ao lado do campo.
 - **Status:** Aprovado.
 
 ## 3. Resumo dos resultados
@@ -334,7 +349,6 @@ Foram planejados 15 casos de teste: 10 automatizados com Cypress e 5 para execu�
 | Testes executados manualmente | 5 |
 | Testes aprovados | 12 (CT01 a CT10, CT14, CT15) |
 | Testes reprovados | 3 (CT11, CT12, CT13) |
-| Testes não executados | 0 |
 | Defeitos encontrados | 3 (DEF01 no CT10, DEF02 no CT11 e CT12, DEF03 no CT13) |
 
 Os detalhes de cada defeito estão em [RELATORIO.md](RELATORIO.md), na seção 6.
@@ -349,5 +363,4 @@ Os detalhes de cada defeito estão em [RELATORIO.md](RELATORIO.md), na seção 6
 
 - Todos os dados usados são fictícios.
 - O site público do ParaBank é compartilhado e às vezes fica instável. Por isso, cada arquivo de teste cria um cliente com nome único, e o Cypress repete até 2 vezes um teste que falha no modo `cypress run`.
-- As capturas dos testes manuais foram feitas com o tradutor automático do navegador ligado, por isso algumas telas aparecem em português.
-- As mensagens e os seletores foram conferidos no código-fonte público do ParaBank (github.com/parasoft/parabank).
+- Usado o código-fonte público do ParaBank (github.com/parasoft/parabank).

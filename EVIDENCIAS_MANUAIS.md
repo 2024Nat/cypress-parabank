@@ -18,7 +18,7 @@ Capturas de tela da execução manual dos casos CT11 a CT15 no ParaBank (https:/
 
 **Resultado esperado:** o sistema processa o pagamento e apresenta uma confirmação.
 
-**Resultado obtido:** o sistema mostrou a confirmação de um pagamento de $100,00 para o beneficiário "Leitena", saindo da conta 61629. Porém, o pagamento não foi processado: a conta 61629 continua com $515,50 (o saldo inicial de toda conta nova no ParaBank) e não tem nenhuma transação registrada.
+**Resultado obtido:** o sistema mostrou a confirmação "Pagamento da conta concluído" de um pagamento de $100,00 para o beneficiário "Leitena", saindo da conta 61629. Porém, o pagamento não foi processado: a conta 61629 continua com $515,50 (o saldo inicial de toda conta nova no ParaBank) e não tem nenhuma transação registrada.
 
 **Status:** Reprovado (DEF02).
 
@@ -36,7 +36,7 @@ Conta 61629 depois do pagamento: saldo sem alteração e nenhuma transação:
 
 **Resultado esperado:** o sistema apresenta as transações relacionadas à conta selecionada.
 
-**Resultado obtido:** o histórico mostra apenas as transferências de fundos e não mostra os pagamentos de contas. Foi enviado um pagamento de $100 para o beneficiário "Susu i", saindo da conta 61629. Essa conta continua mostrando "Nenhuma transação encontrada", enquanto a conta 63738 mostra normalmente as transferências recebidas ($90,00 e $5000,00).
+**Resultado obtido:** o histórico mostra apenas as transferências de fundos e não mostra os pagamentos de contas. Foi enviado um pagamento de $100 para o beneficiário "Susu i", saindo da conta 61629. Essa conta continua mostrando "Nenhuma transação encontrada.", enquanto a conta 63738 mostra normalmente as transferências recebidas ($90,00 e $5000,00).
 
 **Status:** Reprovado (DEF02).
 
