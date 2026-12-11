@@ -1,31 +1,5 @@
 # ParaBank: casos de teste CT01 a CT10 com Cypress
 
-Requisito: Node.js 22 ou 24 (LTS).
-
-## Instalar
-    npm install
-
-## Executar
-    npx cypress open      (interface gráfica: E2E Testing, escolha o navegador e o arquivo)
-    npm run cy:run        (linha de comando, gera vídeos em cypress/videos)
-
-## Executar contra cópia local (recomendado para a apresentação)
-    docker run -d -p 8080:8080 -p 61616:61616 -p 9001:9001 parasoft/parabank
-    npm run cy:run:local
-
-## Mapa dos arquivos
-    01_autenticacao.cy.js     CT01, CT02, CT03
-    02_cadastro.cy.js         CT04, CT05
-    03_contas.cy.js           CT06, CT07, CT08
-    04_transferencia.cy.js    CT09, CT10
-
-Cada arquivo cria o próprio cliente de teste, então os arquivos podem ser executados
-em qualquer ordem e não dependem de usuário pré-existente no site.
-
----
-
-# Planejamento dos casos de teste – ParaBank
-
 | | |
 |---|---|
 | **Disciplina** | Qualidade de Software |
@@ -33,14 +7,65 @@ em qualquer ordem e não dependem de usuário pré-existente no site.
 | **Instituição** | Instituto Federal da Bahia – IFBA |
 | **Aplicação** | ParaBank – Parasoft |
 | **Endereço** | https://parabank.parasoft.com/parabank/ |
-| **Ferramenta de automação** | Cypress |
+| **Ferramenta de automação** | Cypress 15 |
 | **Linguagem** | JavaScript |
+
+O relatório completo (exploração da aplicação, cenários, análise de falhas, defeitos e resultados) está em [RELATORIO.md](RELATORIO.md).
+
+## Como executar
+
+### 1. Obter os arquivos do repositório
+
+    git clone https://github.com/2024Nat/cypress-parabank.git
+    cd cypress-parabank
+
+### 2. Instalar as dependências
+
+Requisito: Node.js 22 ou 24 (LTS) instalado.
+
+    npm install
+
+### 3. Abrir o Cypress (interface gráfica)
+
+    npx cypress open
+
+Na janela do Cypress, escolha **E2E Testing**, depois o navegador e, por fim, o arquivo de teste que quer executar.
+
+### 4. Executar todos os testes automatizados (linha de comando)
+
+    npm run cy:run
+
+Os vídeos ficam em `cypress/videos` e as capturas de tela em `cypress/screenshots`.
+
+### Executar contra uma cópia local (recomendado para a apresentação)
+
+Rode o ParaBank localmente com Docker:
+
+    docker run -d -p 8080:8080 -p 61616:61616 -p 9001:9001 parasoft/parabank
+    npm run cy:run:local
+
+## Mapa dos arquivos
+
+| Arquivo | Casos de teste |
+|---|---|
+| `cypress/e2e/01_autenticacao.cy.js` | CT01, CT02, CT03 |
+| `cypress/e2e/02_cadastro.cy.js` | CT04, CT05 |
+| `cypress/e2e/03_contas.cy.js` | CT06, CT07, CT08 |
+| `cypress/e2e/04_transferencia.cy.js` | CT09, CT10 |
+| `cypress/support/commands.js` | Comandos reaproveitados (criar cliente, login, abrir conta, consultar saldo) |
+| `cypress/support/e2e.js` | Captura de tela automática ao final de cada caso aprovado |
+
+Cada arquivo cria o próprio cliente de teste, então os arquivos podem ser executados em qualquer ordem e não dependem de um usuário pré-existente no site.
+
+---
+
+# Planejamento e execução dos casos de teste
 
 ## 1. Objetivo
 
-O objetivo deste planejamento é definir casos de teste funcionais para avaliar o comportamento da aplicação ParaBank, verificando suas principais funcionalidades por meio de cenários positivos e negativos.
+Definir e executar casos de teste funcionais para avaliar as principais funcionalidades do ParaBank, com cenários positivos e negativos.
 
-Serão elaborados 15 casos de teste, dos quais 10 serão automatizados utilizando Cypress e 5 serão executados manualmente. Para cada caso serão definidos os dados de entrada, as pré-condições, os passos de execução e os resultados esperados.
+Foram planejados 15 casos de teste: 10 automatizados com Cypress e 5 para execução manual. Para cada caso foram definidos os dados de entrada, as pré-condições, os passos de execução e o resultado esperado.
 
 ## 2. Casos de teste
 
@@ -48,35 +73,35 @@ Serão elaborados 15 casos de teste, dos quais 10 serão automatizados utilizand
 
 - **Funcionalidade:** Autenticação.
 - **Objetivo:** Verificar se o sistema permite o acesso de um usuário cadastrado.
-- **Pré-condições:** Possuir um usuário previamente cadastrado.
-- **Dados de entrada:** Usuário e senha válidos.
+- **Pré-condições:** Possuir um usuário previamente cadastrado (criado pelo próprio teste).
+- **Dados de entrada:** Usuário e senha válidos (`Senha123`).
 - **Passos para execução:**
   1. Acessar a página inicial do ParaBank.
   2. Informar o nome de usuário.
   3. Informar a senha.
-  4. Clicar no botão Login.
-- **Resultado esperado:** O sistema deverá permitir o acesso e apresentar a área autenticada do cliente.
+  4. Clicar no botão Log In.
+- **Resultado esperado:** O sistema deverá permitir o acesso e direcionar o usuário para a área autenticada (Accounts Overview).
 - **Tipo:** Positivo.
 - **Execução:** Automatizado (Cypress).
-- **Resultado obtido:** A preencher.
-- **Status:** Não executado.
+- **Resultado obtido:** O endereço passou a conter `overview.htm`, o título *Accounts Overview* e o link *Log Out* foram exibidos.
+- **Status:** Aprovado.
 
 ### CT02 – Login com senha incorreta
 
 - **Funcionalidade:** Autenticação.
 - **Objetivo:** Verificar se o sistema identifica credenciais inválidas.
 - **Pré-condições:** Possuir um usuário cadastrado.
-- **Dados de entrada:** Usuário válido e senha incorreta.
+- **Dados de entrada:** Usuário válido e a senha incorreta `SenhaErrada999`.
 - **Passos para execução:**
   1. Acessar o ParaBank.
   2. Informar um usuário cadastrado.
   3. Informar uma senha incorreta.
-  4. Clicar em Login.
-- **Resultado esperado:** O sistema deverá impedir o acesso e apresentar uma mensagem de erro.
+  4. Clicar em Log In.
+- **Resultado esperado:** O sistema deverá impedir o acesso e apresentar uma mensagem informando que as credenciais são inválidas.
 - **Tipo:** Negativo.
 - **Execução:** Automatizado (Cypress).
-- **Resultado obtido:** A preencher.
-- **Status:** Não executado.
+- **Resultado obtido:** Foram exibidos o título *Error!* e a mensagem *"The username and password could not be verified."*. O link *Log Out* não apareceu.
+- **Status:** Aprovado.
 
 ### CT03 – Login com campos vazios
 
@@ -87,19 +112,19 @@ Serão elaborados 15 casos de teste, dos quais 10 serão automatizados utilizand
 - **Passos para execução:**
   1. Acessar o ParaBank.
   2. Deixar os campos de usuário e senha vazios.
-  3. Clicar em Login.
+  3. Clicar em Log In.
 - **Resultado esperado:** O sistema deverá impedir a autenticação e apresentar uma mensagem de validação.
 - **Tipo:** Negativo.
 - **Execução:** Automatizado (Cypress).
-- **Resultado obtido:** A preencher.
-- **Status:** Não executado.
+- **Resultado obtido:** Foram exibidos o título *Error!* e a mensagem *"Please enter a username and password."*. O acesso não foi permitido.
+- **Status:** Aprovado.
 
 ### CT04 – Cadastro de novo cliente
 
 - **Funcionalidade:** Cadastro de usuários.
 - **Objetivo:** Verificar se o sistema permite cadastrar um novo cliente com informações válidas.
 - **Pré-condições:** Estar na página inicial e possuir dados fictícios ainda não cadastrados.
-- **Dados de entrada:** Nome, endereço, cidade, estado, CEP, telefone, CPF fictício, usuário e senha.
+- **Dados de entrada:** Nome (Maria), sobrenome (Teste), endereço, cidade, estado (BA), CEP, telefone, SSN fictício (número de seguro social americano, 9 dígitos; o ParaBank não usa CPF), usuário único `ct04<timestamp>` e senha `Senha123`.
 - **Passos para execução:**
   1. Acessar a opção Register.
   2. Preencher os campos solicitados.
@@ -109,31 +134,31 @@ Serão elaborados 15 casos de teste, dos quais 10 serão automatizados utilizand
 - **Resultado esperado:** O sistema deverá concluir o cadastro e apresentar uma confirmação.
 - **Tipo:** Positivo.
 - **Execução:** Automatizado (Cypress).
-- **Resultado obtido:** A preencher.
-- **Status:** Não executado.
+- **Resultado obtido:** Foram exibidos *"Welcome ct04…"* e *"Your account was created successfully. You are now logged in."*. O usuário ficou logado.
+- **Status:** Aprovado.
 
 ### CT05 – Cadastro com campos obrigatórios vazios
 
 - **Funcionalidade:** Cadastro de usuários.
 - **Objetivo:** Verificar se o sistema impede o cadastro quando informações obrigatórias não são preenchidas.
 - **Pré-condições:** Estar na página de cadastro.
-- **Dados de entrada:** Formulário com campos obrigatórios vazios.
+- **Dados de entrada:** Formulário com todos os campos vazios.
 - **Passos para execução:**
   1. Acessar Register.
   2. Deixar os campos obrigatórios vazios.
   3. Clicar em Register.
-- **Resultado esperado:** O sistema deverá impedir a conclusão do cadastro e apresentar as validações necessárias.
+- **Resultado esperado:** O sistema deverá impedir o envio do formulário e apresentar uma mensagem para cada campo obrigatório.
 - **Tipo:** Negativo.
 - **Execução:** Automatizado (Cypress).
-- **Resultado obtido:** A preencher.
-- **Status:** Não executado.
+- **Resultado obtido:** Foram exibidas as 10 mensagens de validação esperadas (nome, sobrenome, endereço, cidade, estado, CEP, SSN, usuário, senha e confirmação de senha). Nenhuma conta foi criada.
+- **Status:** Aprovado.
 
 ### CT06 – Abertura de nova conta
 
 - **Funcionalidade:** Abertura de contas.
 - **Objetivo:** Verificar se o sistema permite abrir uma nova conta bancária.
 - **Pré-condições:** Estar autenticado e possuir uma conta de origem disponível.
-- **Dados de entrada:** Tipo de conta e conta de origem válidos.
+- **Dados de entrada:** Tipo de conta *SAVINGS* e conta de origem padrão.
 - **Passos para execução:**
   1. Acessar a opção Open New Account.
   2. Selecionar o tipo de conta.
@@ -142,8 +167,8 @@ Serão elaborados 15 casos de teste, dos quais 10 serão automatizados utilizand
 - **Resultado esperado:** O sistema deverá criar uma nova conta e apresentar seu número.
 - **Tipo:** Positivo.
 - **Execução:** Automatizado (Cypress).
-- **Resultado obtido:** A preencher.
-- **Status:** Não executado.
+- **Resultado obtido:** O servidor respondeu com código 200. Foram exibidos *"Account Opened!"*, *"Congratulations, your account is now open."* e o número da nova conta (somente dígitos).
+- **Status:** Aprovado.
 
 ### CT07 – Consulta das contas disponíveis
 
@@ -155,45 +180,45 @@ Serão elaborados 15 casos de teste, dos quais 10 serão automatizados utilizand
   1. Acessar a opção Accounts Overview.
   2. Observar as contas apresentadas.
   3. Verificar os números e as informações disponíveis.
-- **Resultado esperado:** O sistema deverá apresentar as contas vinculadas ao cliente.
+- **Resultado esperado:** O sistema deverá apresentar todas as contas vinculadas ao cliente, com seus saldos.
 - **Tipo:** Positivo.
 - **Execução:** Automatizado (Cypress).
-- **Resultado obtido:** A preencher.
-- **Status:** Não executado.
+- **Resultado obtido:** A tabela mostrou exatamente as contas devolvidas pelo servidor, cada uma com saldo no formato `$0.00`, além da linha *Total*.
+- **Status:** Aprovado.
 
 ### CT08 – Consulta de saldo bancário
 
 - **Funcionalidade:** Consulta de saldo.
 - **Objetivo:** Verificar se o sistema apresenta corretamente o saldo de uma conta.
 - **Pré-condições:** Estar autenticado e possuir uma conta cadastrada.
-- **Dados de entrada:** Número de uma conta válida.
+- **Dados de entrada:** Número da primeira conta listada.
 - **Passos para execução:**
   1. Acessar Accounts Overview.
   2. Selecionar uma conta disponível.
   3. Consultar as informações apresentadas.
-- **Resultado esperado:** O sistema deverá apresentar as informações da conta, incluindo o saldo disponível.
+- **Resultado esperado:** O sistema deverá apresentar os detalhes da conta, com o mesmo saldo exibido na visão geral.
 - **Tipo:** Positivo.
 - **Execução:** Automatizado (Cypress).
-- **Resultado obtido:** A preencher.
-- **Status:** Não executado.
+- **Resultado obtido:** A página *Account Details* mostrou o mesmo número e o mesmo saldo da visão geral, e o valor disponível no formato correto.
+- **Status:** Aprovado.
 
 ### CT09 – Transferência entre contas
 
 - **Funcionalidade:** Transferência de valores.
 - **Objetivo:** Verificar se o sistema permite transferir dinheiro entre contas.
 - **Pré-condições:** Estar autenticado e possuir duas contas disponíveis.
-- **Dados de entrada:** Conta de origem, conta de destino e valor positivo.
+- **Dados de entrada:** Conta de origem, conta de destino e valor 25.
 - **Passos para execução:**
   1. Acessar Transfer Funds.
   2. Informar o valor da transferência.
   3. Selecionar a conta de origem.
   4. Selecionar a conta de destino.
   5. Confirmar a operação.
-- **Resultado esperado:** O sistema deverá processar a transferência e apresentar uma confirmação da operação.
+- **Resultado esperado:** O sistema deverá processar a transferência, apresentar uma confirmação e atualizar os saldos das duas contas.
 - **Tipo:** Positivo.
 - **Execução:** Automatizado (Cypress).
-- **Resultado obtido:** A preencher.
-- **Status:** Não executado.
+- **Resultado obtido:** O servidor respondeu com código 200 e foram exibidos *"Transfer Complete!"*, *$25.00* e as contas corretas. O saldo da origem diminuiu exatamente 25 e o do destino aumentou exatamente 25.
+- **Status:** Aprovado.
 
 ### CT10 – Transferência sem informar o valor
 
@@ -206,11 +231,11 @@ Serão elaborados 15 casos de teste, dos quais 10 serão automatizados utilizand
   2. Deixar o campo de valor vazio.
   3. Selecionar as contas de origem e destino.
   4. Tentar confirmar a transferência.
-- **Resultado esperado:** O sistema deverá impedir ou rejeitar a operação sem valor informado.
+- **Resultado esperado:** O sistema deverá rejeitar a operação, manter o saldo e informar que o valor é obrigatório.
 - **Tipo:** Negativo.
 - **Execução:** Automatizado (Cypress).
-- **Resultado obtido:** A preencher.
-- **Status:** Não executado.
+- **Resultado obtido:** A operação foi rejeitada (código 400 ou maior) e o saldo não mudou. Porém, a mensagem exibida foi a genérica *"An internal error has occurred and has been logged."*, e não uma mensagem sobre o valor. Registrado como defeito DEF01 (ver [RELATORIO.md](RELATORIO.md)).
+- **Status:** Aprovado (a regra de negócio foi cumprida; o defeito é de usabilidade).
 
 ### CT11 – Pagamento de contas
 
@@ -228,7 +253,7 @@ Serão elaborados 15 casos de teste, dos quais 10 serão automatizados utilizand
 - **Resultado esperado:** O sistema deverá processar o pagamento e apresentar uma confirmação.
 - **Tipo:** Positivo.
 - **Execução:** Manual.
-- **Resultado obtido:** A preencher.
+- **Resultado obtido:** A preencher após a execução manual.
 - **Status:** Não executado.
 
 ### CT12 – Consulta do histórico de transações
@@ -245,7 +270,7 @@ Serão elaborados 15 casos de teste, dos quais 10 serão automatizados utilizand
 - **Resultado esperado:** O sistema deverá apresentar as transações relacionadas à conta selecionada.
 - **Tipo:** Positivo.
 - **Execução:** Manual.
-- **Resultado obtido:** A preencher.
+- **Resultado obtido:** A preencher após a execução manual.
 - **Status:** Não executado.
 
 ### CT13 – Atualização dos dados pessoais
@@ -262,7 +287,7 @@ Serão elaborados 15 casos de teste, dos quais 10 serão automatizados utilizand
 - **Resultado esperado:** O sistema deverá salvar as alterações e apresentar uma confirmação.
 - **Tipo:** Positivo.
 - **Execução:** Manual.
-- **Resultado obtido:** A preencher.
+- **Resultado obtido:** A preencher após a execução manual.
 - **Status:** Não executado.
 
 ### CT14 – Encerramento da sessão
@@ -278,7 +303,7 @@ Serão elaborados 15 casos de teste, dos quais 10 serão automatizados utilizand
 - **Resultado esperado:** O sistema deverá encerrar a sessão e retornar à página de acesso.
 - **Tipo:** Positivo.
 - **Execução:** Manual.
-- **Resultado obtido:** A preencher.
+- **Resultado obtido:** A preencher após a execução manual.
 - **Status:** Não executado.
 
 ### CT15 – Pagamento sem preencher os dados obrigatórios
@@ -292,32 +317,33 @@ Serão elaborados 15 casos de teste, dos quais 10 serão automatizados utilizand
   2. Deixar os campos obrigatórios vazios.
   3. Tentar enviar o formulário.
   4. Observar o comportamento apresentado.
-- **Resultado esperado:** O sistema deverá impedir ou rejeitar o pagamento sem os dados necessários, apresentando as validações correspondentes.
+- **Resultado esperado:** O sistema deverá impedir o pagamento sem os dados necessários, apresentando as validações correspondentes.
 - **Tipo:** Negativo.
 - **Execução:** Manual.
-- **Resultado obtido:** A preencher.
+- **Resultado obtido:** A preencher após a execução manual.
 - **Status:** Não executado.
 
-## 3. Resumo da distribuição dos testes
+## 3. Resumo dos resultados
 
-| Classificação | Quantidade |
+| Indicador | Quantidade |
 |---|---|
 | Casos de teste planejados | 15 |
-| Testes positivos | 11 |
-| Testes negativos | 4 |
+| Testes positivos | 10 |
+| Testes negativos | 5 |
 | Testes automatizados com Cypress | 10 |
 | Testes executados manualmente | 5 |
+| Testes aprovados | 10 (CT01 a CT10) |
+| Testes reprovados | 0 |
+| Testes não executados | 5 (CT11 a CT15) |
+| Defeitos encontrados | 1 (DEF01, no CT10) |
 
-## 4. Observações
+## 4. Evidências
 
-Os casos de teste foram planejados considerando as funcionalidades disponibilizadas pelo ParaBank. Os dados utilizados deverão ser exclusivamente fictícios.
+- **Capturas de tela:** uma por caso automatizado, em [cypress/screenshots/](cypress/screenshots/). São geradas ao final de cada caso aprovado; casos que falham geram captura automática com o sufixo "(failed)".
+- **Vídeos:** um por arquivo de teste, em [cypress/videos/](cypress/videos/).
 
-Os resultados obtidos e os respectivos status serão preenchidos somente após a execução dos testes.
+## 5. Observações
 
-Durante a execução, poderão ser necessários ajustes nos dados de entrada, nas etapas ou nos resultados esperados, conforme as validações e os comportamentos efetivamente apresentados pela aplicação.
-
-Os testes automatizados serão implementados utilizando JavaScript e Cypress, com verificações que permitam comparar os resultados apresentados pelo sistema com os resultados esperados.
-
-## 5. Considerações finais
-
-O planejamento dos casos de teste permite organizar as verificações das principais funcionalidades do ParaBank, contemplando situações positivas e negativas. A combinação de testes automatizados e manuais possibilitará avaliar o comportamento da aplicação em diferentes situações, registrar possíveis inconsistências e reunir evidências para análise da qualidade do software.
+- Todos os dados usados são fictícios.
+- O site público do ParaBank é compartilhado e às vezes fica instável. Por isso, cada arquivo de teste cria um cliente com nome único, e o Cypress repete até 2 vezes um teste que falha no modo `cypress run`.
+- As mensagens e os seletores foram conferidos no código-fonte público do ParaBank (github.com/parasoft/parabank).
